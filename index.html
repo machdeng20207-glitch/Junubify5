@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Junubify — Complete Music App &amp; 6 Layout Styles</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            junub: {
+              950: '#040907',
+              900: '#08120d',
+              800: '#0e2017',
+              500: '#10b981',
+              400: '#34d399',
+              300: '#6ee7b7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Hide horizontal scrollbars while keeping touch swipe smooth */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Animated Equalizer Bars */
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqBounce 0.55s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; animation-duration: 0.45s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; animation-duration: 0.65s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.1s; animation-duration: 0.5s; }
+
+    /* Custom range slider for Now Playing scrub & volume */
+    input[type="range"].junub-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].junub-range::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 9999px;
+    }
+    input[type="range"].junub-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #34d399;
+      border: 2px solid #040907;
+      margin-top: -4.5px;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.75);
+    }
+
+    /* Global sleek scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #040907; }
+    ::-webkit-scrollbar-thumb { background: #163023; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+  </style>
+</head>
+<body class="bg-[#040907] text-zinc-100 font-sans antialiased selection:bg-emerald-400 selection:text-zinc-950 min-h-screen flex flex-col pb-36">
+
+  <!-- =========================================================================
+       TOP APP HEADER & 6-STYLE SWITCHER BAR
+  ========================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#040907]/90 backdrop-blur-xl border-b border-emerald-950/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-2.5 space-y-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          <!-- User Profile Avatar (Opens Profile & Account Drawer) -->
+          <button onclick="openProfileDrawer()" class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-teal-700 p-[1.5px] shrink-0 cursor-pointer" title="Profile &amp; Settings">
+            <img id="header-avatar-img" src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&amp;fit=crop&w=100&amp;q=80" alt="User" class="w-full h-full rounded-full object-cover" />
+          </button>
+
+          <!-- Filter Pills -->
+          <button onclick="setFilterChip('all')" data-chip="all" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-400 text-zinc-950 shrink-0 transition cursor-pointer">All</button>
+          <button onclick="setFilterChip('wrapped')" data-chip="wrapped" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-bold bg-zinc-900 text-white border border-emerald-400/50 shrink-0 transition cursor-pointer">✨ Wrapped</button>
+          <button onclick="setFilterChip('music')" data-chip="music" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-zinc-200 shrink-0 transition cursor-pointer">Music</button>
+          <button onclick="setFilterChip('radio')" data-chip="radio" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-zinc-200 shrink-0 transition cursor-pointer">Radio &amp; Mixes</button>
+        </div>
+
+        <!-- Mobile (390px) vs Full Responsive Web Toggle + Export -->
+        <div class="hidden md:flex items-center gap-2 shrink-0">
+          <div class="inline-flex rounded-xl bg-zinc-900 p-1 border border-zinc-800">
+            <button id="btn-frame-web" onclick="setFrameMode('web')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-400 text-zinc-950 transition cursor-pointer">Web / Tablet</button>
+            <button id="btn-frame-mobile" onclick="setFrameMode('mobile')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition cursor-pointer">Mobile (390px)</button>
+          </div>
+          <button onclick="downloadHtmlFile()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-zinc-950 transition cursor-pointer">
+            ⬇ Save .html
+          </button>
+          <button onclick="openCodeModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-emerald-300 border border-emerald-500/35 transition cursor-pointer">
+            &lt;/&gt; Copy Code
+          </button>
+        </div>
+      </div>
+
+      <!-- Second Row: 6 Distinct Look & Theme Examples Switcher -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 border-t border-white/5">
+        <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 shrink-0 mr-1">6 App Looks:</span>
+        <button onclick="switchThemeLook(1)" data-look="1" class="look-btn px-3 py-1 rounded-lg text-xs font-extrabold bg-emerald-400 text-zinc-950 shrink-0 transition cursor-pointer">1. Juba Emerald (Signature)</button>
+        <button onclick="switchThemeLook(2)" data-look="2" class="look-btn px-3 py-1 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800 shrink-0 transition cursor-pointer">2. Spotify Dark Stream</button>
+        <button onclick="switchThemeLook(3)" data-look="3" class="look-btn px-3 py-1 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800 shrink-0 transition cursor-pointer">3. Afro-Royal Gold</button>
+        <button onclick="switchThemeLook(4)" data-look="4" class="look-btn px-3 py-1 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800 shrink-0 transition cursor-pointer">4. Frosted Glass Aurora</button>
+        <button onclick="switchThemeLook(5)" data-look="5" class="look-btn px-3 py-1 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800 shrink-0 transition cursor-pointer">5. Nile Sunset Warm</button>
+        <button onclick="switchThemeLook(6)" data-look="6" class="look-btn px-3 py-1 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800 shrink-0 transition cursor-pointer">6. Midnight Club Neon</button>
+      </div>
+    </div>
+  </header>
